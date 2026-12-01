@@ -1,6 +1,6 @@
 # Lab S2, partie 1 — Fiche d'observations
 
-**Binôme :** ______________________ · **Date :** 1ᵉʳ décembre 2026
+**Étudiant :** GOMEZ Jacob (seul) · **Date :** 1ᵉʳ décembre 2026
 
 Option A (macOS, Docker Desktop, Fabric 3.1.5). Heures locales (WAT = UTC+1) ; les journaux Docker des ordonnanceurs sont en UTC.
 

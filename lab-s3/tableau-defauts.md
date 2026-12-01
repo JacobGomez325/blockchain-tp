@@ -1,6 +1,6 @@
 # Lab S3 — Tableau des défauts du chaincode EtatCivil 2.0
 
-**Binôme :** __________________ · **Palier atteint :** défi (socle 4 + approfondissement 3 + règles semgrep)
+**Étudiant :** GOMEZ Jacob (seul) · **Palier atteint :** défi (socle 4 + approfondissement 3 + règles semgrep)
 
 Code d'origine conservé dans `chaincode-origine/` ; code corrigé (version 2.1) dans `chaincode/`.
 Sorties rouges d'avant correction : `preuves-rouges.txt` ; sorties vertes après : `sortie-tests-verts.txt`.

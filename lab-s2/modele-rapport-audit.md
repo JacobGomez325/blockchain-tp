@@ -1,6 +1,6 @@
 # Lab S2, partie 2 — Rapport d'audit du réseau etatcivil
 
-**Équipe :** __ · **Binôme SI (rouge) :** __ · **Binôme SRC (bleu) :** __ · **Date :** 1ᵉʳ décembre 2026
+**Auteur :** GOMEZ Jacob (seul : rôles équipe rouge et équipe bleue tenus successivement) · **Date :** 1ᵉʳ décembre 2026
 
 Réseau piégé préparé par `preparer-partie2.sh` à 11:01:54 (Option A, macOS). Heures locales WAT (UTC+1) ; journaux Docker en UTC.
 Palier atteint : **défi** — 8 failles constatées, prouvées et corrigées ; supervision en TLS mutuel ; révocation d'identité dans le canal.
@@ -205,8 +205,19 @@ ordonnanceurs  orderer3.example.com:9447  up      sonde_ca  (3 AC)  up    sonde_
 Alertes configurées : `OrdonnanceurInjoignable` (30 s), `EchecsDEndossement` (> 3 refus en 5 min), `CertificatExpireSous30Jours`, `CertificatExpireSous7Jours` (certificats TLS présentés — ne couvrent pas la faille 5).
 
 **Tableau de bord** « Lab S2 — réseau etatcivil » : deux panneaux ajoutés — « Transactions validées par minute » (`sum by (instance)(rate(ledger_transaction_count{channel="etatcivil"}[1m]) * 60)`) et « Propositions refusées par minute ».
-- Capture du tableau de bord Grafana : _à insérer_ (http://localhost:3000, compte admin)
-- Capture de l'alerte FIRING dans Prometheus › Alerts : _à insérer_
+Captures du 1ᵉʳ décembre 2026, 11:40-11:41 : orderer2 arrêté à 11:39:20, puis 6 × `AnnulerActe` refusés au nom de l'Org1.
+
+**Prometheus › Alerts** : `OrdonnanceurInjoignable` et `EchecsDEndossement` en FIRING.
+
+![Alertes FIRING dans Prometheus](captures/prometheus-alertes.png)
+
+**Prometheus › Targets** : les cibles des services d'opérations interrogées en HTTPS avec certificat client ; orderer2 est DOWN parce qu'il était arrêté pour déclencher l'alerte (relancé ensuite), orderer4 parce qu'il n'appartient pas au réseau Raft.
+
+![Cibles Prometheus](captures/prometheus-cibles.png)
+
+**Grafana — « Lab S2 — réseau etatcivil »** : orderer2 à 0 dans « Cibles joignables », pic de propositions refusées vers 11:39, et les deux panneaux ajoutés en bas (transactions validées par minute, propositions refusées par minute). Le léger creux sous 0 du panneau des refus est un artefact de `rate()` : les deux compteurs sont échantillonnés à des instants différents.
+
+![Tableau de bord Grafana](captures/grafana-tableau.png)
 
 **Manques de détection relevés** : CouchDB non supervisée (faille 2) ; changement de politique d'endossement sans alerte (faille 1) ; expiration des certificats d'identités clientes non mesurée (faille 5) ; changement de `/logspec` non journalisé (faille 8) ; usage d'une clé volée indiscernable (failles 3, 7).
 

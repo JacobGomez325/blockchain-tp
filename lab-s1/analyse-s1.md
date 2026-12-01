@@ -1,6 +1,6 @@
 # Lab S1 — Page d'analyse : attaques de consensus en simulation
 
-**Binôme :** _noms_ · **Palier :** défi · Tests : `pytest -q` → 18 passed (socle 14, approfondissement 3, défi 1)
+**Étudiant :** GOMEZ Jacob (seul) · **Palier :** défi · Tests : `pytest -q` → 18 passed (socle 14, approfondissement 3, défi 1)
 
 Toutes les mesures ci-dessous viennent de `lab-s1.ipynb` (graines fixées, reproductibles) et retrouvent les valeurs de contrôle du guide.
 
