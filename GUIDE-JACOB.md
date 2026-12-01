@@ -444,7 +444,7 @@ Règle importante : `verifier.py` **n'importe pas** `arbre.py`. Un vrai client n
 ```bash
 git status                       # ce qui a changé
 git add -A                       # tout préparer (le .gitignore exclut les secrets)
-git diff --cached --name-only | xargs grep -lIs "PRIVATE KEY"   # doit ne rien afficher !
+git diff --cached --name-only | grep -v GUIDE-JACOB.md | xargs grep -lIs "PRIVATE KEY"   # doit ne rien afficher !
 git commit -m "Lab S2 : …"
 git push                         # vers GitHub (clé SSH github-perso)
 ```
