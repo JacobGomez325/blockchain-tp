@@ -1,0 +1,10 @@
+# Lab S2 — surcharge TEMPORAIRE utilisée par captures.sh, le temps de photographier Grafana (~20 s).
+# Elle ouvre Grafana en lecture seule (rôle Viewer) sans connexion, pour qu'un Chrome sans fenêtre puisse
+# afficher le tableau de bord sans qu'on écrive le mot de passe dans une commande.
+# captures.sh relance Grafana SANS ce fichier juste après, et vérifie que l'accès anonyme est refermé (HTTP 401).
+# Ne jamais l'utiliser seule ni la laisser active : Grafana n'écoute que sur 127.0.0.1, mais quand même.
+services:
+  grafana:
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
