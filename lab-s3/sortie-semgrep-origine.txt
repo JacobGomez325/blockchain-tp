@@ -1,0 +1,67 @@
+                   
+                   
+┌─────────────────┐
+│ 6 Code Findings │
+└─────────────────┘
+                                          
+    chaincode-origine/etatcivil/contrat.go
+   ❯❯❱ regles-semgrep.chaincode-variable-globale
+          ❰❰ Blocking ❱❱
+          Variable globale dans un chaincode : chaque pair a la sienne, elle n'est pas répliquée et disparaît
+          au redémarrage. Tout ce qui doit persister va dans l'état (PutState).                              
+                                                                                                             
+           24┆ var compteursSession = map[string]int{}
+   
+    ❯❱ regles-semgrep.chaincode-requete-riche-avant-ecriture
+          ❰❰ Blocking ❱❱
+          Requête riche (GetQueryResult) dans une fonction qui écrit l'état : Fabric ne revérifie pas son    
+          résultat à la validation (lectures fantômes). Un contrôle d'unicité doit reposer sur une lecture de
+          clé (clé composite d'index).                                                                       
+                                                                                                             
+           52┆ resultats, err := ctx.GetStub().GetQueryResult(requete)
+   
+   ❯❯❱ regles-semgrep.chaincode-relecture-propre-ecriture
+          ❰❰ Blocking ❱❱
+          La transaction relit une clé qu'elle vient d'écrire : GetState lit l'état engagé, pas l'écriture en
+          cours. La valeur relue est l'ancienne. Gardez la valeur calculée.                                  
+                                                                                                             
+           67┆ if err := ctx.GetStub().PutState(cleCompteur, []byte(strconv.Itoa(precedent+1))); err !=
+               nil {                                                                                   
+           68┆    return 0, err
+           69┆ }
+           70┆ numero, err := lireEntier(ctx, cleCompteur) // on relit pour être sûr de la valeur
+               enregistrée                                                                       
+   
+   ❯❯❱ regles-semgrep.chaincode-time-now
+          ❰❰ Blocking ❱❱
+          time.Now() rend le chaincode non déterministe : chaque endosseur lit sa propre horloge. Utilisez
+          ctx.GetStub().GetTxTimestamp().                                                                 
+                                                                                                          
+           79┆ EnregistreLe:  time.Now().UTC().Format(time.RFC3339),
+   
+    ❯❱ regles-semgrep.chaincode-ecriture-sans-controle-acces
+          ❰❰ Blocking ❱❱
+          Méthode du contrat qui écrit l'état sans consulter l'identité de l'appelant (GetMSPID,
+          AssertAttributeValue) : n'importe quel membre du canal peut l'appeler.                
+                                                                                                
+          110┆ func (s *SmartContract) AnnulerActe(ctx contractapi.TransactionContextInterface, id, motif
+               string) error {                                                                           
+          111┆    acte, err := s.LireActe(ctx, id)
+          112┆    if err != nil {
+          113┆            return err
+          114┆    }
+          115┆    if acte.Statut == "annule" {
+          116┆            return fmt.Errorf("l'acte %s est déjà annulé", id)
+          117┆    }
+          118┆    acte.Statut = "annule"
+          119┆    acte.MotifAnnulation = motif
+             [hid 6 additional lines, adjust with --max-lines-per-finding] 
+   
+   ❯❯❱ regles-semgrep.chaincode-range-map-globale
+          ❰❰ Blocking ❱❱
+          Parcours d'une map globale dans une méthode du contrat : ordre aléatoire ET état non répliqué.
+                                                                                                        
+          130┆ for commune, n := range compteursSession {
+          131┆    stats = append(stats, Statistique{Commune: commune, Actes: n})
+          132┆ }
+

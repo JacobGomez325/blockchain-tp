@@ -1,0 +1,89 @@
+# Lab S2, partie 2 — surcharge Docker Compose de durcissement du réseau etatcivil.
+# Appliquer : ./appliquer.sh --voir (vérification), puis ./appliquer.sh
+# Les identifiants CouchDB viennent du fichier .env (jamais dans Git, jamais dans ce fichier).
+#
+# F2/F4  exposition : ports de service (7050…, 7051, 9051) publiés pour les partenaires ;
+#        administration osnadmin, opérations, AC : interface locale seulement ; CouchDB : plus rien de publié.
+# F2     CouchDB : identifiants par défaut admin/adminpw remplacés.
+# F8     service d'opérations (métriques, /logspec) : TLS mutuel, certificat client délivré par l'AC de l'organisation.
+x-ops-ordonnanceur: &ops-ordonnanceur
+  ORDERER_OPERATIONS_TLS_ENABLED: "true"
+  ORDERER_OPERATIONS_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+  ORDERER_OPERATIONS_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+  ORDERER_OPERATIONS_TLS_CLIENTAUTHREQUIRED: "true"
+  ORDERER_OPERATIONS_TLS_CLIENTROOTCAS: "[/var/hyperledger/orderer/tls/ca.crt]"
+
+x-ops-pair: &ops-pair
+  CORE_OPERATIONS_TLS_ENABLED: "true"
+  CORE_OPERATIONS_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+  CORE_OPERATIONS_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+  CORE_OPERATIONS_TLS_CLIENTAUTHREQUIRED: "true"
+  CORE_OPERATIONS_TLS_CLIENTROOTCAS_FILES: /etc/hyperledger/fabric/tls/ca.crt
+  CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: ${COUCHDB_UTILISATEUR:?définir COUCHDB_UTILISATEUR dans .env}
+  CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: ${COUCHDB_MDP:?définir COUCHDB_MDP dans .env}
+
+x-couchdb: &couchdb-env
+  COUCHDB_USER: ${COUCHDB_UTILISATEUR:?définir COUCHDB_UTILISATEUR dans .env}
+  COUCHDB_PASSWORD: ${COUCHDB_MDP:?définir COUCHDB_MDP dans .env}
+
+services:
+  orderer.example.com:
+    ports: !override
+      - "7050:7050"                    # service : partenaires du consortium
+      - "127.0.0.1:7053:7053"          # administration osnadmin : exploitant seulement
+      - "127.0.0.1:9443:9443"          # opérations : exploitant seulement
+    environment:
+      <<: *ops-ordonnanceur
+  orderer2.example.com:
+    ports: !override
+      - "7052:7052"                    # service : partenaires du consortium
+      - "127.0.0.1:7055:7055"          # administration osnadmin : exploitant seulement
+      - "127.0.0.1:9446:9446"          # opérations : exploitant seulement
+    environment:
+      <<: *ops-ordonnanceur
+  orderer3.example.com:
+    ports: !override
+      - "7056:7056"                    # service : partenaires du consortium
+      - "127.0.0.1:7057:7057"          # administration osnadmin : exploitant seulement
+      - "127.0.0.1:9447:9447"          # opérations : exploitant seulement
+    environment:
+      <<: *ops-ordonnanceur
+  orderer4.example.com:
+    ports: !override
+      - "7058:7058"                    # service : partenaires du consortium
+      - "127.0.0.1:7059:7059"          # administration osnadmin : exploitant seulement
+      - "127.0.0.1:9448:9448"          # opérations : exploitant seulement
+    environment:
+      <<: *ops-ordonnanceur
+  peer0.org1.example.com:
+    ports: !override
+      - "7051:7051"
+      - "127.0.0.1:9444:9444"
+    environment:
+      <<: *ops-pair
+  peer0.org2.example.com:
+    ports: !override
+      - "9051:9051"
+      - "127.0.0.1:9445:9445"
+    environment:
+      <<: *ops-pair
+  couchdb0:
+    ports: !reset []
+    environment:
+      <<: *couchdb-env
+  couchdb1:
+    ports: !reset []
+    environment:
+      <<: *couchdb-env
+  ca_org1:
+    ports: !override
+      - "127.0.0.1:7054:7054"          # inscriptions : poste d'administration seulement
+      - "127.0.0.1:17054:17054"
+  ca_org2:
+    ports: !override
+      - "127.0.0.1:8054:8054"          # inscriptions : poste d'administration seulement
+      - "127.0.0.1:18054:18054"
+  ca_orderer:
+    ports: !override
+      - "127.0.0.1:9054:9054"          # inscriptions : poste d'administration seulement
+      - "127.0.0.1:19054:19054"

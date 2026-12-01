@@ -1,0 +1,125 @@
+# Lab S3 — défi : règles semgrep écrites après la revue manuelle.
+# Chacune détecte, sur le code d'origine (2.0), un défaut trouvé à la main ; elles se taisent sur le code corrigé (2.1).
+rules:
+  # V7 — état gardé en mémoire
+  - id: chaincode-variable-globale
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Variable globale dans un chaincode : chaque pair a la sienne, elle n'est pas répliquée et disparaît
+      au redémarrage. Tout ce qui doit persister va dans l'état (PutState).
+    patterns:
+      - pattern-either:
+          - pattern: var $X = $V
+          - pattern: var $X $T = $V
+          - pattern: var $X $T
+      - pattern-not-inside: |
+          func $F(...) { ... }
+      - pattern-not-inside: |
+          func ($R $RT) $F(...) { ... }
+      - pattern-not-inside: |
+          const $C = $W
+    # Rate : un état caché dans un champ du struct SmartContract. Signale à tort : une constante déclarée en var.
+
+  # V2 — parcours de map dans une transaction qui écrit
+  - id: chaincode-range-map-avant-ecriture
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Parcours d'une map dans une méthode du contrat qui écrit l'état : l'ordre d'itération d'une map Go est
+      aléatoire, deux endosseurs produisent des octets différents. Triez les clés avant de parcourir.
+    patterns:
+      - pattern-inside: |
+          func ($R *SmartContract) $F(...) $RET { ... }
+      - pattern-inside: |
+          $M := map[$K]$V{...}
+          ...
+      - pattern: |
+          for $A, $B := range $M { ... }
+    # Variante pour une map globale (cas du code d'origine)
+  - id: chaincode-range-map-globale
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Parcours d'une map globale dans une méthode du contrat : ordre aléatoire ET état non répliqué.
+    patterns:
+      - pattern-inside: |
+          var $M = map[$K]$V{...}
+          ...
+      - pattern-inside: |
+          func ($R *SmartContract) $F(...) $RET { ... }
+      - pattern: |
+          for $A, $B := range $M { ... }
+
+  # V5 — requête riche dans une transaction qui écrit
+  - id: chaincode-requete-riche-avant-ecriture
+    languages: [go]
+    severity: WARNING
+    message: >-
+      Requête riche (GetQueryResult) dans une fonction qui écrit l'état : Fabric ne revérifie pas son
+      résultat à la validation (lectures fantômes). Un contrôle d'unicité doit reposer sur une lecture de clé
+      (clé composite d'index).
+    patterns:
+      - pattern-inside: |
+          func ($R *SmartContract) $F(...) $RET {
+            ...
+            $S.PutState(...)
+            ...
+          }
+      - pattern: $S.GetQueryResult(...)
+
+  # V6 — relecture de sa propre écriture
+  - id: chaincode-relecture-propre-ecriture
+    languages: [go]
+    severity: ERROR
+    message: >-
+      La transaction relit une clé qu'elle vient d'écrire : GetState lit l'état engagé, pas l'écriture en
+      cours. La valeur relue est l'ancienne. Gardez la valeur calculée.
+    patterns:
+      - pattern-inside: |
+          func ($R *SmartContract) $F(...) $RET { ... }
+      - pattern-either:
+          - pattern: |
+              $S.PutState($K, ...)
+              ...
+              $S.GetState($K)
+          - pattern: |
+              $X.GetStub().PutState($K, ...)
+              ...
+              $Y, $E := lireEntier($X, $K)
+          - pattern: |
+              if $E := $X.GetStub().PutState($K, ...); $COND { ... }
+              ...
+              $Y, $E2 := lireEntier($X, $K)
+
+  # V3 — fonction d'écriture sans contrôle d'identité
+  - id: chaincode-ecriture-sans-controle-acces
+    languages: [go]
+    severity: WARNING
+    message: >-
+      Méthode du contrat qui écrit l'état sans consulter l'identité de l'appelant (GetMSPID,
+      AssertAttributeValue) : n'importe quel membre du canal peut l'appeler.
+    patterns:
+      - pattern: |
+          func ($R *SmartContract) $F(...) error {
+            ...
+          }
+      - pattern: |
+          func ($R *SmartContract) $F(...) error {
+            ...
+            return ctx.GetStub().PutState(...)
+          }
+      - pattern-not: |
+          func ($R *SmartContract) $F(...) error {
+            ...
+            $C.GetClientIdentity().GetMSPID()
+            ...
+          }
+      - pattern-not: |
+          func ($R *SmartContract) $F(...) error {
+            ...
+            $V, $E := $C.GetClientIdentity().GetMSPID()
+            ...
+          }
+    # Signale à tort : PublierStatistiques (écriture publique de chiffres agrégés, sans enjeu d'accès).
+    # Rate : un contrôle présent mais faux (MSP comparé à un argument, mauvaise organisation).

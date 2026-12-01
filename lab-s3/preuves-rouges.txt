@@ -1,0 +1,39 @@
+?   	etatcivil	[no test files]
+=== RUN   TestV1_DateEnregistrementEstHorodatageTx
+    audit_test.go:25: EnregistreLe = 2026-12-01T09:42:50Z, attendu l'horodatage de la transaction 2026-11-21T09:30:00Z : chaque endosseur écrit sa propre heure
+--- FAIL: TestV1_DateEnregistrementEstHorodatageTx (0.00s)
+=== RUN   TestV1_DeuxEndosseursEcriventLaMemeChose
+    audit_test.go:44: les deux endosseurs écrivent des valeurs différentes pour ACTE-V1-0002 :
+        {"docType":"acte","id":"ACTE-V1-0002","commune":"Cotonou","dateNaissance":"2026-11-20","nomEnfant":"Enfant ACTE-V1-0002","nomMere":"Mère ACTE-V1-0002","sexe":"F","numeroDossier":"MAT-V1-0002","numero":0,"statut":"valide","enregistreLe":"2026-12-01T09:42:50Z","enregistrePar":"Org1MSP"}
+        {"docType":"acte","id":"ACTE-V1-0002","commune":"Cotonou","dateNaissance":"2026-11-20","nomEnfant":"Enfant ACTE-V1-0002","nomMere":"Mère ACTE-V1-0002","sexe":"F","numeroDossier":"MAT-V1-0002","numero":0,"statut":"valide","enregistreLe":"2026-12-01T09:42:52Z","enregistrePar":"Org1MSP"}
+--- FAIL: TestV1_DeuxEndosseursEcriventLaMemeChose (1.10s)
+=== RUN   TestV2_StatistiquesDeterministes
+    audit_test.go:67: essai 1 : deux endosseurs publient des statistiques différentes :
+        [{"commune":"Natitingou","actes":1},{"commune":"Bohicon","actes":1},{"commune":"Cotonou","actes":4},{"commune":"Porto-Novo","actes":1},{"commune":"Parakou","actes":1},{"commune":"Abomey","actes":1},{"commune":"Ouidah","actes":1}]
+        [{"commune":"Cotonou","actes":4},{"commune":"Porto-Novo","actes":1},{"commune":"Parakou","actes":1},{"commune":"Abomey","actes":1},{"commune":"Ouidah","actes":1},{"commune":"Natitingou","actes":1},{"commune":"Bohicon","actes":1}]
+--- FAIL: TestV2_StatistiquesDeterministes (0.00s)
+=== RUN   TestV3_AnnulerActeReserveAuxOfficiersOrg2
+    audit_test.go:88: Org1 (service d'état civil) a pu annuler un acte
+    audit_test.go:88: Org1 avec role=officier a pu annuler un acte
+    audit_test.go:88: Org2 sans attribut role a pu annuler un acte
+    audit_test.go:88: Org2 avec role=agent a pu annuler un acte
+--- FAIL: TestV3_AnnulerActeReserveAuxOfficiersOrg2 (0.00s)
+=== RUN   TestV4_PasDeDonneePersonnelleDansEtatPublic
+    audit_test.go:100: donnée personnelle "Enfant ACTE-V4-0001" en clair dans l'état public
+    audit_test.go:100: donnée personnelle "Mère ACTE-V4-0001" en clair dans l'état public
+--- FAIL: TestV4_PasDeDonneePersonnelleDansEtatPublic (0.00s)
+=== RUN   TestV5_PasDeRequeteRicheDansUneEcriture
+    audit_test.go:111: EnregistrerNaissance s'appuie sur 1 requête(s) riche(s), non revérifiée(s) à la validation
+--- FAIL: TestV5_PasDeRequeteRicheDansUneEcriture (0.00s)
+=== RUN   TestV5_DoublonConcurrentDetectable
+    audit_test.go:139: deux actes concurrents pour le même dossier n'ont aucune clé commune : la validation laisse passer le doublon
+--- FAIL: TestV5_DoublonConcurrentDetectable (0.00s)
+=== RUN   TestV6_NumerotationCroissante
+    audit_test.go:150: acte 1 : numéro renvoyé 0, attendu 1
+--- FAIL: TestV6_NumerotationCroissante (0.00s)
+=== RUN   TestV7_StatistiquesIndependantesDuProcessus
+    audit_test.go:177: même état engagé, statistiques différentes : avant=[{Parakou 3} {Abomey 1} {Ouidah 3} {Natitingou 1} {Bohicon 1} {Cotonou 8} {Porto-Novo 1}] après redémarrage=[]
+--- FAIL: TestV7_StatistiquesIndependantesDuProcessus (0.00s)
+FAIL
+FAIL	etatcivil/etatcivil	1.761s
+FAIL

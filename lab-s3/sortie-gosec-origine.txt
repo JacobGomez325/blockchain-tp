@@ -1,0 +1,21 @@
+[gosec] 2026/12/01 10:45:04 Including rules: default
+[gosec] 2026/12/01 10:45:04 Excluding rules: default
+[gosec] 2026/12/01 10:45:04 Including analyzers: default
+[gosec] 2026/12/01 10:45:04 Excluding analyzers: default
+[gosec] 2026/12/01 10:45:04 Import directory: /Users/tcm/Desktop/labs-perso/projet-jacob-blockchain/lab-s3/chaincode-origine/etatcivil
+[gosec] 2026/12/01 10:45:04 Import directory: /Users/tcm/Desktop/labs-perso/projet-jacob-blockchain/lab-s3/chaincode-origine
+[gosec] 2026/12/01 10:45:04 Checking package: etatcivil
+[gosec] 2026/12/01 10:45:04 Checking file: /Users/tcm/Desktop/labs-perso/projet-jacob-blockchain/lab-s3/chaincode-origine/etatcivil/acte.go
+[gosec] 2026/12/01 10:45:04 Checking file: /Users/tcm/Desktop/labs-perso/projet-jacob-blockchain/lab-s3/chaincode-origine/etatcivil/contrat.go
+[gosec] 2026/12/01 10:45:04 Checking package: main
+[gosec] 2026/12/01 10:45:04 Checking file: /Users/tcm/Desktop/labs-perso/projet-jacob-blockchain/lab-s3/chaincode-origine/main.go
+Results:
+
+
+Summary:
+  Gosec  : dev
+  Files  : 3
+  Lines  : 200
+  Nosec  : 0
+  Issues : 0
+

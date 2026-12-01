@@ -1,0 +1,31 @@
+?   	etatcivil	[no test files]
+=== RUN   TestV1_DateEnregistrementEstHorodatageTx
+--- PASS: TestV1_DateEnregistrementEstHorodatageTx (0.00s)
+=== RUN   TestV1_DeuxEndosseursEcriventLaMemeChose
+--- PASS: TestV1_DeuxEndosseursEcriventLaMemeChose (1.10s)
+=== RUN   TestV2_StatistiquesDeterministes
+--- PASS: TestV2_StatistiquesDeterministes (0.00s)
+=== RUN   TestV3_AnnulerActeReserveAuxOfficiersOrg2
+--- PASS: TestV3_AnnulerActeReserveAuxOfficiersOrg2 (0.00s)
+=== RUN   TestV4_PasDeDonneePersonnelleDansEtatPublic
+--- PASS: TestV4_PasDeDonneePersonnelleDansEtatPublic (0.00s)
+=== RUN   TestV5_PasDeRequeteRicheDansUneEcriture
+--- PASS: TestV5_PasDeRequeteRicheDansUneEcriture (0.00s)
+=== RUN   TestV5_DoublonConcurrentDetectable
+--- PASS: TestV5_DoublonConcurrentDetectable (0.00s)
+=== RUN   TestV6_NumerotationCroissante
+--- PASS: TestV6_NumerotationCroissante (0.00s)
+=== RUN   TestV7_StatistiquesIndependantesDuProcessus
+--- PASS: TestV7_StatistiquesIndependantesDuProcessus (0.00s)
+=== RUN   TestEnregistrerPuisLire
+--- PASS: TestEnregistrerPuisLire (0.00s)
+=== RUN   TestActeNeSEnregistrePasDeuxFois
+--- PASS: TestActeNeSEnregistrePasDeuxFois (0.00s)
+=== RUN   TestDossierDeMaterniteUnique
+--- PASS: TestDossierDeMaterniteUnique (0.00s)
+=== RUN   TestSeulLeServiceEnregistre
+--- PASS: TestSeulLeServiceEnregistre (0.00s)
+=== RUN   TestAnnulerActe
+--- PASS: TestAnnulerActe (0.00s)
+PASS
+ok  	etatcivil/etatcivil	1.500s
