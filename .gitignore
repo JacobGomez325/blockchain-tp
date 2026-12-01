@@ -29,3 +29,4 @@ lab-s2/passerelle/passerelle.pid
 lab-s2/passerelle/passerelle.out
 lab-s2/passerelle/passerelle.log
 vendor/
+.outils/

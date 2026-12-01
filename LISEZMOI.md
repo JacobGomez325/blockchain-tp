@@ -1,5 +1,7 @@
 # Cours « Introduction et sécurité de la blockchain » — kit des labs
 
+> **GOMEZ Jacob** : commencer par [GUIDE-JACOB.md](GUIDE-JACOB.md) (état d'avancement, commandes, explications). Sur Mac : `source commun/env-mac.sh` dans chaque terminal.
+
 Décompressez ce kit dans `~/cours-blockchain`, puis suivez **l'étape 0 du guide de votre lab** :
 Option A (votre PC, avec ou sans Docker) ou Option B (le VPS du cours, où tout est déjà installé).
 
