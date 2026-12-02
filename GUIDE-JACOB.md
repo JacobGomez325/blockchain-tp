@@ -540,7 +540,7 @@ Particularités de ton dépôt :
 | `bind: address already in use` (7050, 7051…) | Ancien réseau encore lancé | `make s2-arreter`, puis recommencer |
 | `Status: 405` / `channel already exists` | Canal déjà créé | `make s2-arreter`, puis `make s2-raft` |
 | `SERVICE_UNAVAILABLE -- no Raft leader` | Moins de 2 ordonnanceurs Raft sur 3 | Relancer un ordonnanceur, attendre ~10 s |
-| `timed out waiting for txid` | Pas de quorum (BFT) ou changement de vue | Relancer ; réessayer toutes les 15 s |
+| `timed out waiting for txid` | Pas de quorum (BFT) ou changement de vue. Cas réel : première transaction après une longue inactivité (Mac en veille) sur un réseau SmartBFT : les connexions entre ordonnanceurs étaient mortes (`Failed sending to 1: EOF`), les suiveurs se plaignent du leader (`Heartbeat timeout … complaining about leader`), puis changement de vue | Attendre environ 1 minute et réessayer. **Les actes « timed out » ne sont pas perdus** : ils ont été inscrits après le changement de vue (vérifie avec `make s2-lire ID=…`). Vérifier : `make s2-leader` (la vue a changé) et `make s2-etat` (mêmes hauteurs) |
 | `make s2-supervision` : « le service d'opérations n'est pas en TLS mutuel » | Durcissement pas appliqué | `make s2-durcir` d'abord |
 | Cibles Prometheus des pairs `DOWN` après un nouveau `make s2-raft` | Les certificats `supervision` venaient des AC de l'ancien réseau | `make s2-supervision` : il les vérifie contre les AC actuelles et les refait si besoin |
 | `make s2-captures` : « Prometheus ne répond pas » | Supervision pas démarrée | `make s2-supervision` d'abord |
