@@ -176,7 +176,7 @@ s2-arreter: outils ## Arrête TOUT (passerelle, supervision, réseau) — fin de
 
 ##@ Git et ménage
 secrets: ## Avant un commit : vérifie qu'aucune clé privée n'est suivie par Git
-	@f=$$(git ls-files | grep -v GUIDE-JACOB.md | xargs grep -lIs "PRIVATE KEY" || true); \
+	@f=$$(git ls-files | grep -v GUIDE-JACOB.md | xargs grep -lIs "PRIVATE KE[Y]" || true); \
 	 if [ -n "$$f" ]; then echo "DANGER, clé privée dans : $$f"; exit 1; else echo "OK : aucune clé privée dans les fichiers suivis par Git"; fi
 
 nettoyer: ## Supprime les caches (__pycache__, .pytest_cache)
