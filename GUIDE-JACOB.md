@@ -306,7 +306,7 @@ Un **journal transparent** (comme Certificate Transparency) est un arbre de Merk
 | `make s2-etat` | Hauteur de la chaîne vue par chaque ordonnanceur, et état des conteneurs | les hauteurs doivent être égales |
 | `make s2-leader` | Qui est le leader, d'après les journaux. Détecte tout seul si le réseau est Raft ou SmartBFT | Raft : `Raft leader changed: 0 -> 3 … node=1` = le nœud 3 est leader. SmartBFT : `Changing to leader role, current view: 0, current leader: 1` = le nœud 1 est leader de la vue 0 |
 | `make s2-acte` | L'Org1 enregistre une naissance (identifiant automatique, ou `ID=ACTE-2026-0042`) | `committed with status (VALID)` |
-| `make s2-lire ID=ACTE-2026-0042` | Lit l'acte sur le pair de l'Org1 | le JSON de l'acte : commune, date, empreinte, statut, aucune donnée personnelle |
+| `make s2-lire ID=ACTE-2026-0042` | Lit l'acte sur le pair de l'Org1. **L'acte doit exister** : enregistre-le d'abord avec `make s2-acte ID=ACTE-2026-0042` (l'identifiant est obligatoire) | le JSON de l'acte : commune, date, empreinte, statut, aucune donnée personnelle. Si l'acte n'existe pas : `L'acte … n'existe pas` et le rappel de le créer |
 | `make s2-arreter` | Arrête la passerelle, la supervision et le réseau | `OK : tout est arrêté.` |
 
 ### 7.2 Partie 1 — éprouver Raft et SmartBFT (fiche `fiche-observations.md`)
@@ -545,6 +545,7 @@ Particularités de ton dépôt :
 | Cibles Prometheus des pairs `DOWN` après un nouveau `make s2-raft` | Les certificats `supervision` venaient des AC de l'ancien réseau | `make s2-supervision` : il les vérifie contre les AC actuelles et les refait si besoin |
 | `make s2-captures` : « Prometheus ne répond pas » | Supervision pas démarrée | `make s2-supervision` d'abord |
 | `make s2-defi` : « agent-compromis absent » | Réseau pas piégé | `make s2-piege` d'abord |
+| `make s2-lire` : « L'acte … n'existe pas » | Tu lis un identifiant jamais enregistré (les identifiants des exemples n'existent pas tant qu'on ne les a pas créés) | `make s2-acte ID=…` puis `make s2-lire ID=…` ; si un `timed out` a précédé, attendre 1 minute |
 | `make s2-leader` : « Le réseau ne tourne pas » | Réseau arrêté | `make s2-raft` (ou `make s2-bft`) |
 | `make s2-leader` affiche des rôles `leader` / `follower` au lieu de « Raft leader changed » | Le réseau est en SmartBFT : le consensus BFT n'écrit pas les mêmes lignes que Raft | Normal : lis `current leader: N` (le nœud N est leader de la vue) |
 | Les courbes Grafana sont presque vides | La supervision vient de démarrer | Fais quelques `make s2-acte`, attends quelques minutes |
@@ -628,7 +629,8 @@ Prépare une réponse courte, avec un chiffre mesuré, pour chacune.
 | `make s2-chaincode` / `s2-politique-and` | `lab-s2/reseau.sh chaincode` | ≈ 1 min |
 | `make s2-etat` | `lab-s2/reseau.sh etat` | quelques s |
 | `make s2-leader` | `lab-s2/leader.sh` (Raft : `reseau.sh leader`) | quelques s |
-| `make s2-acte` / `s2-lire` | `lab-s2/acte.sh` | ≈ 2 s |
+| `make s2-acte` | `lab-s2/acte.sh enregistrer` | ≈ 2 s |
+| `make s2-lire` | `lab-s2/lire.sh` (lit le message d'erreur du pair, que `acte.sh lire` cache) | quelques s |
 | `make s2-piege` | `lab-s2/preparer-partie2.sh` | ≈ 1 min |
 | `make s2-preuves` | `lab-s2/verifier-durcissement.sh` | ≈ 15 s |
 | `make s2-durcir` | `lab-s2/durcissement/durcir-et-verifier.sh` (+ `appliquer.sh`, `durci.yaml`) | ≈ 1 min 30 |

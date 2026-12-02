@@ -136,9 +136,11 @@ s2-leader: outils ## Qui est le leader (Raft ou SmartBFT, détecté automatiquem
 
 s2-acte: outils ## Enregistre un acte (ID=… pour choisir l'identifiant) ; attendu : status (VALID)
 	cd "$(S2)" && ./acte.sh enregistrer "$(ID)"
+	@echo "Pour le relire : make s2-lire ID=$(ID)"
 
-s2-lire: outils ## Lit un acte : make s2-lire ID=ACTE-2026-0001
-	cd "$(S2)" && ./acte.sh lire "$(ID)"
+s2-lire: outils ## Lit un acte (ID obligatoire) : make s2-lire ID=ACTE-2026-0001
+	@$(if $(filter command line,$(origin ID)),,$(error Donne l'identifiant d'un acte déjà enregistré : make s2-lire ID=ACTE-2026-0001))
+	cd "$(S2)" && bash lire.sh "$(ID)"
 
 ##@ Lab S2, partie 2 — chasser, durcir, superviser
 s2-piege: outils ## Prépare le réseau piégé (il faut avant : make s2-raft s2-chaincode)
