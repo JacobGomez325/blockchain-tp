@@ -131,8 +131,8 @@ s2-chaincode: outils ## Déploie le chaincode etatcivil (politique AND, ~1 min)
 s2-etat: outils ## Hauteur de la chaîne sur chaque ordonnanceur + conteneurs
 	"$(S2)/reseau.sh" etat
 
-s2-leader: outils ## Qui est le leader Raft (d'après les journaux)
-	"$(S2)/reseau.sh" leader
+s2-leader: outils ## Qui est le leader (Raft ou SmartBFT, détecté automatiquement)
+	cd "$(S2)" && bash leader.sh
 
 s2-acte: outils ## Enregistre un acte (ID=… pour choisir l'identifiant) ; attendu : status (VALID)
 	cd "$(S2)" && ./acte.sh enregistrer "$(ID)"

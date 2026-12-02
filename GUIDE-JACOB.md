@@ -304,7 +304,7 @@ Un **journal transparent** (comme Certificate Transparency) est un arbre de Merk
 | `make s2-bft` | Même chose en SmartBFT (4 ordonnanceurs). Remplace le réseau Raft. | 4 lignes `consenter` |
 | `make s2-chaincode` | Compile et déploie le chaincode `etatcivil`, politique AND. ≈ 1 min | `Approvals: [Org1MSP: true, Org2MSP: true]` |
 | `make s2-etat` | Hauteur de la chaîne vue par chaque ordonnanceur, et état des conteneurs | les hauteurs doivent être égales |
-| `make s2-leader` | Qui est le leader Raft, d'après les journaux | `Raft leader changed: 0 -> 3 … node=1` = le nœud 3 est leader |
+| `make s2-leader` | Qui est le leader, d'après les journaux. Détecte tout seul si le réseau est Raft ou SmartBFT | Raft : `Raft leader changed: 0 -> 3 … node=1` = le nœud 3 est leader. SmartBFT : `Changing to leader role, current view: 0, current leader: 1` = le nœud 1 est leader de la vue 0 |
 | `make s2-acte` | L'Org1 enregistre une naissance (identifiant automatique, ou `ID=ACTE-2026-0042`) | `committed with status (VALID)` |
 | `make s2-lire ID=ACTE-2026-0042` | Lit l'acte sur le pair de l'Org1 | le JSON de l'acte : commune, date, empreinte, statut, aucune donnée personnelle |
 | `make s2-arreter` | Arrête la passerelle, la supervision et le réseau | `OK : tout est arrêté.` |
@@ -545,6 +545,8 @@ Particularités de ton dépôt :
 | Cibles Prometheus des pairs `DOWN` après un nouveau `make s2-raft` | Les certificats `supervision` venaient des AC de l'ancien réseau | `make s2-supervision` : il les vérifie contre les AC actuelles et les refait si besoin |
 | `make s2-captures` : « Prometheus ne répond pas » | Supervision pas démarrée | `make s2-supervision` d'abord |
 | `make s2-defi` : « agent-compromis absent » | Réseau pas piégé | `make s2-piege` d'abord |
+| `make s2-leader` : « Le réseau ne tourne pas » | Réseau arrêté | `make s2-raft` (ou `make s2-bft`) |
+| `make s2-leader` affiche des rôles `leader` / `follower` au lieu de « Raft leader changed » | Le réseau est en SmartBFT : le consensus BFT n'écrit pas les mêmes lignes que Raft | Normal : lis `current leader: N` (le nœud N est leader de la vue) |
 | Les courbes Grafana sont presque vides | La supervision vient de démarrer | Fais quelques `make s2-acte`, attends quelques minutes |
 | `configtxlator … open /dev/stdout: permission denied` | Particularité macOS | `--output fichier.json` puis `jq` sur le fichier |
 | `ÉCHEC Mémoire 0 Go` dans `make verifier` | Le script lit la mémoire façon Linux | À ignorer sur Mac |
@@ -624,7 +626,8 @@ Prépare une réponse courte, avec un chiffre mesuré, pour chacune.
 | `make s3-outils` | `gosec`, `semgrep` | ≈ 30 s |
 | `make s2-raft` / `s2-bft` | `lab-s2/reseau.sh` | ≈ 1 min |
 | `make s2-chaincode` / `s2-politique-and` | `lab-s2/reseau.sh chaincode` | ≈ 1 min |
-| `make s2-etat` / `s2-leader` | `lab-s2/reseau.sh` | quelques s |
+| `make s2-etat` | `lab-s2/reseau.sh etat` | quelques s |
+| `make s2-leader` | `lab-s2/leader.sh` (Raft : `reseau.sh leader`) | quelques s |
 | `make s2-acte` / `s2-lire` | `lab-s2/acte.sh` | ≈ 2 s |
 | `make s2-piege` | `lab-s2/preparer-partie2.sh` | ≈ 1 min |
 | `make s2-preuves` | `lab-s2/verifier-durcissement.sh` | ≈ 15 s |
